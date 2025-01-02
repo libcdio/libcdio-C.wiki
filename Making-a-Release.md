@@ -1,19 +1,20 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
-
-Table of Contents
-=================
+**Table of Contents**
 
 - [Let people know of a pending release](#let-people-know-of-a-pending-release)
 - [Coordinate with libcdio-paranoia release](#coordinate-with-libcdio-paranoia-release)
+- [Set version](#set-version)
 - [Test](#test)
 - [Go over version number, Update Release notes](#go-over-version-number-update-release-notes)
-- [Update Documention](#update-documention)
 - [Are sources up to date?](#are-sources-up-to-date)
-- [Bump release](#bump-release)
+- [Update Documentation](#update-documentation)
 - [Push and tag release](#push-and-tag-release)
-- [Upload to ftp.gnu.org](#upload-to-ftpgnuorg)
+- [Update release](#update-release)
+  - [On github](#on-github)
+    - [Check github release](#check-github-release)
+  - [For savannah](#for-savannah)
 - [Update documentation](#update-documentation)
-    - [copy libcdio manual to web page](#copy-libcdio-manual-to-web-page)
+  - [copy libcdio manual to web page](#copy-libcdio-manual-to-web-page)
 - [Bump to git version](#bump-to-git-version)
 - [Let libcdio-devel know of release](#let-libcdio-devel-know-of-release)
 
@@ -25,21 +26,33 @@ Let people know on the [libcdio-devel mailing list](mailto://libcdio-devel@gnu.o
 
 No major changes before release, please.
 
-Coordinate with libcdio-paranoia release
-=========================================
+# Coordinate with libcdio-paranoia release
 
 ... to be filled in
 
 
-Test
-====
+# Set version
+
+go over `configure.ac`, and remove `.dev0` if necessary
+
+```
+  export LIBCDIO_VERSION=2.1.1 # what it says in configure.ac
+```
+
+Then:
+
+```
+ $ get checkout -b release-${LIBCDIO_VERSION}
+ $ git commit -m"Get ready for release $LIBCDIO_VERSION" .
+```
+
+# Test
 
 * Test on lots of platforms; gcc compile farm, for example.
 * `make distcheck` should work.
 * Look for/fix/apply [patches](https://savannah.gnu.org/patch/?group=libcdio) and [outstanding bugs](https://savannah.gnu.org/bugs/?group=libcdio) on Savannah GNU.
 
-Go over version number, Update Release notes
-=============================================
+# Go over version number, Update Release notes
 
 ```
 $ make ChangeLog`
@@ -47,17 +60,17 @@ $ make ChangeLog`
 
 Go over `Changelog` and add to `NEWS`. Update date of release.
 
-Remove "git" from `configure.ac`'s release name. E.g.
+
+# Are sources up to date?
+
+Make sure sources are current and checked in:
 
 ```
-    define(RELEASE_NUM, 2.1.0)
-    define(LIBCDIO_VERSION_STR, $11git)
-                                   ^^^
-    ...
+    $ git pull
+    $ ./autogen.sh && make && make check
 ```
 
-Update Documentation
-==================
+# Update Documentation
 
 Make doxygen documentation:
 
@@ -68,29 +81,7 @@ Make doxygen documentation:
 
 Remove any errors.
 
-Are sources up to date?
-=======================
-
-Make sure sources are current and checked in:
-
-```
-    $ git pull
-    $ ./autogen.sh && make && make check
-```
-
-Bump release
-============
-
-The whole semantic versioning thing should have been decided on in advance
-
-
-```
-  $ export LIBCDIO_VERSION=2.0.0 # adjust
-  $ git commit -m"Get ready for release ${LIBCDIO_VERSION}" .
-```
-
-Push and tag release
-====================
+# Push and tag release
 
 ```
   $ make ChangeLog
@@ -107,21 +98,69 @@ Tag release in git:
 `make distcheck` one more time.
 
 
-Upload to ftp.gnu.org
-=====================
+# Update release
 
-Get onto http://ftp.gnu.org.
+## On github
 
-
-Use `gnupload` from the `automake` distribution.
+https://github.com/rocky/libcdio-paranoia/releases
 
 ```
-$ locate gnupload
-$ /src/external-vcs/coreutils/build-aux/gnupload --to ftp.gnu.org:libcdio libcdio-${LIBCDIO_VERSION}.tar.*  # (Use "is" password)
+ $ git pull --tags
 ```
 
-Update documentation
-====================
+
+### Check github release
+
+```
+ $ pushd /tmp/
+ $ wget https://github.com/rocky/libcdio/releases/download/release-${LIBCDIO_VERSION}/libcdio-${LIBCDIO_VERSION}.tar.bz2
+ $ tar -xpf libcdio-paranoia-${LIBCDIO_VERSION}.tar.bz2
+ $ cd libcdio-paranoia-${LIBCDIO_VERSION}
+ $ ./configure && make && make check
+ $ popd
+```
+
+## For savannah
+
+- Make sure sources are current and checked in:
+    git pull
+
+- Get onto ftp.gnu.org. I use my perl program in ../
+   ./gnu-ftp-upload libcdio-paranoia ${LIBCDIO_VERSION} libcdio
+
+   Also gnupload from the automake distribution.
+   /src/external-vcs/gnulib/build-aux/gnupload --to ftp.gnu.org:libcdio libcdio-paranoia-${LIBCDIO_VERSION}.tar.gz  (Use "is" password)
+
+- copy doxygen html to web pages:
+  cd ... (in savannah) libcdio-www/doxygen/libcdio
+  rm *.html
+  cp /src/external-vcs/github/rocky/libcdio/doc/doxygen/html/*.html .
+
+  export CVS_RSH=ssh
+  eval `ssh-agent -c`
+  ssh-add *appropriate-key*
+
+   cvs update .
+
+    for each "U" html *except libcdio.html* that is put back, remove it
+    with "rm" and then "cvs remove". For example,
+    put in file /tmp/libcdio-remove.txt
+
+       cvs remove `cat /tmp/libcdio-remove.txt`
+
+    for each new "?" html add it. For example:
+    put in file /tmp/libcdio-new.txt and run:
+       cvs add `cat /tmp/libcdio-new.txt`
+
+
+  cvs commit .
+
+- Bump version in configure.ac and add "git". See place above in
+  removal.
+    ...
+
+
+# Update documentation
 
 Copy doxygen and html to web pages:
 
@@ -146,8 +185,8 @@ $ cvs add `cat /tmp/libcdio-new.txt`
 $ cvs -m"Update for $LIBCDIO_VERSION release" commit .
 ```
 
-copy libcdio manual to web page
---------------------------------
+## copy libcdio manual to web page
+
 
 ```
      cd libcdio-www
@@ -156,12 +195,10 @@ copy libcdio manual to web page
      cvs commit -m"Update for $LIBCDIO_VERSION release" libcdio.html
 ```
 
-Bump to git version
-===================
+# Bump to git version
 
 Bump the version in `configure.ac` and add "git". See the place above in removal.
 
-Let libcdio-devel know of release
-=================================
+# Let libcdio-devel know of release
 
 Again: [libcdio-devel mailing list](mailto://libcdio-devel@gnu.org).
