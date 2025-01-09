@@ -56,9 +56,11 @@ Then:
 
 ```
 $ make ChangeLog`
+$ patch -p0 < ChangeLog-spell-corrected.diff
+$ codespell Changeog  # go over changes
 ```
 
-Go over `Changelog` and add to `NEWS`. Update date of release.
+Go over `ChangeLog` and add to `NEWS`. Update date of release.
 
 
 # Are sources up to date?
@@ -81,28 +83,12 @@ Make doxygen documentation:
 
 Remove any errors.
 
-# Push and tag release
-
-```
-  $ make ChangeLog
-```
-
-Tag release in git:
-
-```
-  $ git push
-  $ git tag release-${LIBCDIO_VERSION}
-  $ git push --tags
-```
-
-`make distcheck` one more time.
-
 
 # Update release
 
 ## On github
 
-https://github.com/rocky/libcdio-paranoia/releases
+https://github.com/libcdio/libcdio/releases/new
 
 ```
  $ git pull --tags
@@ -126,7 +112,7 @@ https://github.com/rocky/libcdio-paranoia/releases
     git pull
 
 - Get onto ftp.gnu.org. I use my perl program in ../
-   ./gnu-ftp-upload libcdio-paranoia ${LIBCDIO_VERSION} libcdio
+   ~/bin/gnu-ftp-upload libcdio-paranoia ${LIBCDIO_VERSION} libcdio
 
    Also gnupload from the automake distribution.
    /src/external-vcs/gnulib/build-aux/gnupload --to ftp.gnu.org:libcdio libcdio-paranoia-${LIBCDIO_VERSION}.tar.gz  (Use "is" password)
