@@ -36,8 +36,16 @@ No major changes before release, please.
 go over `configure.ac`, and remove `.dev0` if necessary
 
 ```
-  export LIBCDIO_VERSION=2.1.1 # what it says in configure.ac
+  export LIBCDIO_VERSION=2.2.1 # what it says in configure.ac
 ```
+
+Change `LIBCDIO_VERSION_NUM` in `configure.ac`:
+
+```c
+LIBCDIO_VERSION_NUM=20201
+AC_SUBST(LIBCDIO_VERSION_NUM)
+```
+
 
 Then:
 
@@ -45,6 +53,13 @@ Then:
  $ get checkout -b release-${LIBCDIO_VERSION}
  $ git commit -m"Get ready for release $LIBCDIO_VERSION" .
 ```
+
+# Check for ABI/API breakage
+
+
+[abi-dumper](https://github.com/lvc/abi-dumper) and [abi-compliance-checker](https://github.com/lvc/abi-compliance-checker) check ABI complance.
+[pkgdiff](https://github.com/lvc/pkgdiff) internally uses .
+
 
 # Test
 
@@ -108,14 +123,13 @@ https://github.com/libcdio/libcdio/releases/new
 
 ## For savannah
 
+`admin-tools` contains `gnupload` and `upload-to-ftp-gnu-org.sh` scripts for getting to official ftp.gnu.org site.
+However getting the gpg verification check is currently broken again, and diagnostic information on this scant.
+So, for now, I have been skipping updating ftp.gnu.org
+
 - Make sure sources are current and checked in:
     git pull
 
-- Get onto ftp.gnu.org. I use my perl program in ../
-   ~/bin/gnu-ftp-upload libcdio-paranoia ${LIBCDIO_VERSION} libcdio
-
-   Also gnupload from the automake distribution.
-   /src/external-vcs/gnulib/build-aux/gnupload --to ftp.gnu.org:libcdio libcdio-paranoia-${LIBCDIO_VERSION}.tar.gz  (Use "is" password)
 
 - copy doxygen html to web pages:
   cd ... (in savannah) libcdio-www/doxygen/libcdio
