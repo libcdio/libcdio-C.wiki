@@ -4,11 +4,11 @@
 - [Let people know of a pending release](#let-people-know-of-a-pending-release)
 - [Coordinate with libcdio-paranoia release](#coordinate-with-libcdio-paranoia-release)
 - [Set version](#set-version)
+- [Check for ABI/API breakage](#check-for-abiapi-breakage)
 - [Test](#test)
-- [Go over version number, Update Release notes](#go-over-version-number-update-release-notes)
+- [Update Release notes](#update-release-notes)
 - [Are sources up to date?](#are-sources-up-to-date)
 - [Update Documentation](#update-documentation)
-- [Push and tag release](#push-and-tag-release)
 - [Update release](#update-release)
   - [On github](#on-github)
     - [Check github release](#check-github-release)
@@ -37,6 +37,7 @@ go over `configure.ac`, and remove `.dev0` if necessary
 
 ```
   export LIBCDIO_VERSION=2.2.1 # what it says in configure.ac
+  export CDIO_VERSION_STR=${LIBCDIO_VERSION}.rc1
 ```
 
 Change `LIBCDIO_VERSION_NUM` in `configure.ac`:
@@ -50,8 +51,8 @@ AC_SUBST(LIBCDIO_VERSION_NUM)
 Then:
 
 ```
- $ get checkout -b release-${LIBCDIO_VERSION}
- $ git commit -m"Get ready for release $LIBCDIO_VERSION" .
+ $ git checkout -b release-${CDIO_VERSION_STR}
+ $ git commit -m"Get ready for release $CDIO_VERSION_STR" .
 ```
 
 # Check for ABI/API breakage
@@ -67,15 +68,22 @@ Then:
 * `make distcheck` should work.
 * Look for/fix/apply [patches](https://savannah.gnu.org/patch/?group=libcdio) and [outstanding bugs](https://savannah.gnu.org/bugs/?group=libcdio) on Savannah GNU.
 
-# Go over version number, Update Release notes
+# Update Release notes
 
 ```
 $ make ChangeLog`
-$ patch -p0 < ChangeLog-spell-corrected.diff
-$ codespell Changeog  # go over changes
+$ codespell ChangeLog  # go over changes
 ```
 
-Go over `ChangeLog` and add to `NEWS`. Update date of release.
+To make changes without applying spelling patches:
+
+```
+make ChangeLog-without-spell-check
+diff -u ChangeLog ChangeLog-spell-corrected > ChangeLog-spell-corrected.diff
+```
+
+
+Go over `ChangeLog` and add to `NEWS.md`. Update date of release.
 
 
 # Are sources up to date?
