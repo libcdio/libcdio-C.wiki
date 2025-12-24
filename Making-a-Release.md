@@ -3,10 +3,11 @@
 
 - [Let people know of a pending release](#let-people-know-of-a-pending-release)
 - [Coordinate with libcdio-paranoia release](#coordinate-with-libcdio-paranoia-release)
+- [Get latest versions of `config.status` and `config.guess`](#get-latest-versions-of-configstatus-and-configguess)
 - [Set version](#set-version)
 - [Check for ABI/API breakage](#check-for-abiapi-breakage)
 - [Test](#test)
-- [Update Release notes](#update-release-notes)
+- [Update Release Notes (`NEWS.md`)](#update-release-notes-newsmd)
 - [Are sources up to date?](#are-sources-up-to-date)
 - [Update Documentation](#update-documentation)
 - [Update release](#update-release)
@@ -31,13 +32,30 @@ No major changes before release, please.
 ... to be filled in
 
 
+# Get latest versions of `config.status` and `config.guess`
+
+```
+wget -O config.guess 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess;hb=HEAD'
+wget -O config.sub 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=HEAD'
+
+```
+
+
 # Set version
 
 go over `configure.ac`, and remove `.dev0` if necessary
 
 ```
-  export LIBCDIO_VERSION=2.2.1 # what it says in configure.ac
+  export LIBCDIO_VERSION=2.3.1 # what it says in configure.ac
   export CDIO_VERSION_STR=${LIBCDIO_VERSION}.rc1
+  echo $LIBCDIO_PARANOIA_VERSION
+```
+
+Then:
+
+```
+ git checkout -b git checkout -b release-$LIBCDIO_VERSION
+ git commit -m"Get ready for release $LIBCDIO_VERSION" .
 ```
 
 Change `LIBCDIO_VERSION_NUM` in `configure.ac`:
@@ -68,7 +86,7 @@ Then:
 * `make distcheck` should work.
 * Look for/fix/apply [patches](https://savannah.gnu.org/patch/?group=libcdio) and [outstanding bugs](https://savannah.gnu.org/bugs/?group=libcdio) on Savannah GNU.
 
-# Update Release notes
+# Update Release Notes (`NEWS.md`)
 
 ```
 $ make ChangeLog`
@@ -173,7 +191,7 @@ So, for now, I have been skipping updating ftp.gnu.org
 Copy doxygen and html to web pages:
 
 ```
-  $ cd ../libcdio-www/doxygen
+  $ cd ../libcdio-www/doxygen  # or whre
   $ rm *.html
   $ cp ../../libcdio/doc/doxygen/html/*.html .
   $ cvs update .
