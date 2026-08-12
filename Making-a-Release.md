@@ -46,16 +46,9 @@ wget -O config.sub 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_pla
 go over `configure.ac`, and remove `.dev0` if necessary
 
 ```
-  export LIBCDIO_VERSION=2.3.1 # what it says in configure.ac
+  export LIBCDIO_VERSION=2.4.1 # or whatever it says in configure.ac
   export CDIO_VERSION_STR=${LIBCDIO_VERSION}.rc1
-  echo $LIBCDIO_PARANOIA_VERSION
-```
-
-Then:
-
-```
- git checkout -b git checkout -b release-$LIBCDIO_VERSION
- git commit -m"Get ready for release $LIBCDIO_VERSION" .
+  echo $LIBCDIO_VERSION
 ```
 
 Change `LIBCDIO_VERSION_NUM` in `configure.ac`:
@@ -91,7 +84,14 @@ Then:
 ```
 $ make ChangeLog`
 $ codespell ChangeLog  # go over changes
+$ cp ChangeLog ChangeLog-spell-corrected
 ```
+
+Make spelling corrections. If there were some, then
+
+    $ mv ChangeLog.orig ChangeLog
+	$ diff -u ChangeLog ChangeLog-spell-corrected > ChangeLog-spell-corrected.diff
+	$ make ChangeLog # check that everything patches okay
 
 To make changes without applying spelling patches:
 
@@ -207,7 +207,7 @@ $ cvs remove `cat /tmp/libcdio-remove.txt`
 For each new "?" html add it. For example, put in file `/tmp/libcdio-new.txt` and run:
 
 ```
-$ cvs add `cat /tmp/libcdio-new.txt`
+$ cvs add `cat libcdio/libcdio/tmp/cvs-update.txt`
 $ cvs -m"Update for $LIBCDIO_VERSION release" commit .
 ```
 
